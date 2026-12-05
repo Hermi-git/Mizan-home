@@ -3,9 +3,19 @@ import { z } from "zod";
 import { detectCrisis, EMERGENCY_CONTACTS } from "@/lib/safety/crisisGate";
 import { scrubPII } from "@/lib/safety/piiScrubber";
 import { retrieve, entryBody } from "@/lib/content/knowledgeBase";
+import { generateGroundedAnswer, llmConfigured } from "@/lib/ai/llm";
+import { filterLlmOutput } from "@/lib/safety/outputFilter";
+import { checkRateLimit } from "@/lib/safety/rateLimit";
 import type { ChatApiResponse, Lang, RiskTier } from "@/lib/types";
 
 export const runtime = "nodejs";
+
+/** Best-effort client key for rate limiting — never logged. */
+function clientKey(req: Request): string {
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) return xff.split(",")[0].trim();
+  return req.headers.get("x-real-ip") ?? "unknown";
+}
 
 // Localized assistant chrome. am + en only; om/ti fall back to am (see issue #13).
 const MSG = {
@@ -74,20 +84,36 @@ export async function POST(req: Request) {
   // 3) Grounded retrieval over the vetted KB.
   const chunks = retrieve(safeMessage, 3);
   const sources = chunks.map((c) => c.source);
+  const contextBodies = chunks.map((c) => entryBody(c, lang));
+  const tier = parsed.risk_tier ?? "low";
 
-  // 4) Answer. If an LLM key is configured, it would be called here constrained
-  //    to `chunks` ONLY (issue #10). Fallback = stitched grounded KB text,
-  //    localized to the requested language.
-  const answer = buildGroundedAnswer(
-    chunks.map((c) => entryBody(c, lang)),
-    lang,
-  );
+  // 4) Answer. Try the LLM ONLY when configured AND under the rate limit —
+  //    constrained strictly to the retrieved chunks, output-filtered. On no key,
+  //    rate-limit, refusal, or error, degrade to the deterministic KB answer so
+  //    the user always gets a safe response (never a hard block).
+  let answer: string;
+  let via = "kb";
+  if (llmConfigured() && checkRateLimit(clientKey(req))) {
+    const llm = await generateGroundedAnswer({
+      question: safeMessage,
+      context: contextBodies,
+      lang,
+    });
+    if (llm) {
+      answer = filterLlmOutput(llm) + msg("disclaimer", lang);
+      via = "llm";
+    } else {
+      answer = buildGroundedAnswer(contextBodies, lang);
+    }
+  } else {
+    answer = buildGroundedAnswer(contextBodies, lang);
+  }
 
-  logEvent("chat_answered", lang, parsed.risk_tier ?? "low");
+  logEvent(`chat_answered_${via}`, lang, tier);
 
   const res: ChatApiResponse = {
     answer,
-    risk_tier: parsed.risk_tier ?? "low",
+    risk_tier: tier,
     crisis: false,
     sources,
   };
