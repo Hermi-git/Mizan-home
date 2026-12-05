@@ -18,3 +18,35 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic",
     sans-serif;
 }
+
+/* Awareness-video motion-graphic animations (Module 1). */
+@keyframes mizan-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes mizan-pop-in {
+  0% { opacity: 0; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes mizan-caption-in {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mizan-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.mizan-float { animation: mizan-float 3s ease-in-out infinite; }
+.mizan-pop-in { animation: mizan-pop-in 0.5s ease-out both; }
+.mizan-caption-in { animation: mizan-caption-in 0.45s ease-out both; }
+
+/* Respect users who prefer reduced motion — no looping/entry motion. */
+@media (prefers-reduced-motion: reduce) {
+  .mizan-float,
+  .mizan-pop-in,
+  .mizan-caption-in {
+    animation: none;
+  }
+}
