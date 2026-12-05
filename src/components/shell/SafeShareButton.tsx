@@ -1,6 +1,7 @@
 "use client";
 
 import { Share2 } from "lucide-react";
+import { useT } from "@/lib/i18n/useT";
 
 /**
  * "Share Budget Tool" — spreads access via a DISGUISED preview. The shared card
@@ -14,6 +15,7 @@ const SHARE_DATA = {
 };
 
 export function SafeShareButton() {
+  const { t } = useT();
   async function share() {
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
@@ -32,7 +34,7 @@ export function SafeShareButton() {
       onClick={share}
       className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs text-gray-600 hover:bg-gray-50"
     >
-      <Share2 size={14} aria-hidden /> Share
+      <Share2 size={14} aria-hidden /> {t("common.share")}
     </button>
   );
 }

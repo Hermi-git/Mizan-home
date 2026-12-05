@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { PiggyBank, Lock } from "lucide-react";
 import { useAppState } from "@/lib/state/AppStateContext";
+import { useT } from "@/lib/i18n/useT";
 import { SafeShareButton } from "@/components/shell/SafeShareButton";
 
 /**
@@ -14,6 +15,7 @@ import { SafeShareButton } from "@/components/shell/SafeShareButton";
  */
 export function BudgetPlanner() {
   const { setView } = useAppState();
+  const { t } = useT();
   const [income, setIncome] = useState<number>(0);
   const [rent, setRent] = useState<number>(0);
   const [food, setFood] = useState<number>(0);
@@ -51,27 +53,27 @@ export function BudgetPlanner() {
           >
             <PiggyBank size={24} aria-hidden />
           </button>
-          Mizan Budget
+          {t("budget.title")}
         </h1>
         <SafeShareButton />
       </header>
 
       <section className="rounded-xl bg-budget-card p-4 shadow-sm">
         <h2 className="mb-3 text-sm font-semibold text-gray-500">
-          Monthly household budget (ETB)
+          {t("budget.heading")}
         </h2>
         <div className="space-y-3">
-          <NumberRow label="Monthly income" value={income} onChange={setIncome} />
-          <NumberRow label="Rent / housing" value={rent} onChange={setRent} />
-          <NumberRow label="Food & groceries" value={food} onChange={setFood} />
-          <NumberRow label="Other expenses" value={other} onChange={setOther} />
+          <NumberRow label={t("budget.income")} value={income} onChange={setIncome} />
+          <NumberRow label={t("budget.rent")} value={rent} onChange={setRent} />
+          <NumberRow label={t("budget.food")} value={food} onChange={setFood} />
+          <NumberRow label={t("budget.other")} value={other} onChange={setOther} />
         </div>
 
         <div className="mt-4 border-t pt-4 text-sm">
-          <Row label="Total spent" value={spent} />
-          <Row label="Remaining" value={remaining} strong />
+          <Row label={t("budget.totalSpent")} value={spent} />
+          <Row label={t("budget.remaining")} value={remaining} strong />
           <p className="mt-2 text-xs text-gray-500">
-            Savings rate: {savingsRate}%
+            {t("budget.savingsRate")}: {savingsRate}%
           </p>
         </div>
       </section>
@@ -82,7 +84,7 @@ export function BudgetPlanner() {
         onClick={() => setView("locked")}
         className="mt-6 inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600"
       >
-        <Lock size={12} aria-hidden /> Open secure area (demo)
+        <Lock size={12} aria-hidden /> {t("budget.openSecure")}
       </button>
     </main>
   );

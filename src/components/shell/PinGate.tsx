@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useAppState } from "@/lib/state/AppStateContext";
+import { useT } from "@/lib/i18n/useT";
 
 /**
  * 4-digit PIN gate. The PIN only unlocks the in-memory safe-space view; it is
@@ -12,6 +13,7 @@ const DEMO_PIN = "0000";
 
 export function PinGate() {
   const { unlock, setView } = useAppState();
+  const { t } = useT();
   const [pin, setPin] = useState("");
 
   function submit() {
@@ -26,10 +28,8 @@ export function PinGate() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col items-center justify-center px-6 text-center">
-      <h1 className="text-lg font-semibold text-budget-ink">Enter PIN</h1>
-      <p className="mt-1 text-sm text-gray-500">
-        Enter your 4-digit code to continue.
-      </p>
+      <h1 className="text-lg font-semibold text-budget-ink">{t("pin.title")}</h1>
+      <p className="mt-1 text-sm text-gray-500">{t("pin.subtitle")}</p>
       <input
         autoFocus
         type="password"
@@ -46,14 +46,14 @@ export function PinGate() {
           onClick={() => setView("budget")}
           className="rounded-md border px-4 py-2 text-sm text-gray-600"
         >
-          Back
+          {t("common.back")}
         </button>
         <button
           type="button"
           onClick={submit}
           className="rounded-md bg-safe-accent px-4 py-2 text-sm font-semibold text-white"
         >
-          Unlock
+          {t("pin.unlock")}
         </button>
       </div>
       <p className="mt-6 text-xs text-gray-300">demo PIN: 0000</p>

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Phone } from "lucide-react";
+import { useT } from "@/lib/i18n/useT";
+import type { MsgKey } from "@/lib/i18n/strings";
 import { EMERGENCY_CONTACTS } from "@/lib/safety/crisisGate";
 
 /**
@@ -12,16 +14,21 @@ import { EMERGENCY_CONTACTS } from "@/lib/safety/crisisGate";
  * panel simulates *771*2# for feature-phone users who cannot run the web app.
  */
 
-const DIRECTORY = [
-  { ...EMERGENCY_CONTACTS.gbvHelpline, note: "Free, confidential, 24/7" },
-  { ...EMERGENCY_CONTACTS.police, note: "Immediate emergencies" },
-  { ...EMERGENCY_CONTACTS.ewla, note: "Free legal aid" },
+const DIRECTORY: {
+  label: string;
+  number: string;
+  noteKey: MsgKey;
+}[] = [
+  { ...EMERGENCY_CONTACTS.gbvHelpline, noteKey: "referral.note.helpline" },
+  { ...EMERGENCY_CONTACTS.police, noteKey: "referral.note.police" },
+  { ...EMERGENCY_CONTACTS.ewla, noteKey: "referral.note.ewla" },
 ];
 
 export function ReferralDirectory() {
+  const { t } = useT();
   return (
     <section>
-      <h2 className="text-lg font-bold text-safe-accent">Get help</h2>
+      <h2 className="text-lg font-bold text-safe-accent">{t("referral.title")}</h2>
       <div className="mt-4 space-y-3">
         {DIRECTORY.map((c) => (
           <a
@@ -31,7 +38,7 @@ export function ReferralDirectory() {
           >
             <div>
               <p className="font-semibold">{c.label}</p>
-              <p className="text-xs text-gray-500">{c.note}</p>
+              <p className="text-xs text-gray-500">{t(c.noteKey)}</p>
             </div>
             <span className="flex items-center gap-1 rounded-lg bg-safe-accent px-3 py-1.5 text-sm font-semibold text-white">
               <Phone size={14} /> {c.number}
@@ -41,10 +48,8 @@ export function ReferralDirectory() {
       </div>
 
       <div className="mt-6 rounded-xl bg-white p-4 shadow-sm">
-        <h3 className="text-sm font-semibold">No smartphone? Dial on any phone</h3>
-        <p className="mt-1 text-xs text-gray-500">
-          Works on basic feature phones without internet.
-        </p>
+        <h3 className="text-sm font-semibold">{t("referral.ussdTitle")}</h3>
+        <p className="mt-1 text-xs text-gray-500">{t("referral.ussdSubtitle")}</p>
         <UssdSimulator />
       </div>
     </section>

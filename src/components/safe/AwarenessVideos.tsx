@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PlayCircle } from "lucide-react";
 import { useAppState } from "@/lib/state/AppStateContext";
+import { useT } from "@/lib/i18n/useT";
 import { AnimatedExplainer } from "@/components/safe/AnimatedExplainer";
 import { EXPLAINERS, localized } from "@/lib/content/awarenessContent";
 
@@ -14,6 +15,7 @@ import { EXPLAINERS, localized } from "@/lib/content/awarenessContent";
  */
 export function AwarenessVideos() {
   const { lang } = useAppState();
+  const { t } = useT();
   const [openId, setOpenId] = useState<string | null>(null);
 
   const open = EXPLAINERS.find((e) => e.id === openId) ?? null;
@@ -24,10 +26,8 @@ export function AwarenessVideos() {
 
   return (
     <section>
-      <h2 className="text-lg font-bold text-safe-accent">Learn</h2>
-      <p className="mt-1 text-sm text-gray-600">
-        Short animated guides. Nothing is downloaded or saved to your phone.
-      </p>
+      <h2 className="text-lg font-bold text-safe-accent">{t("learn.title")}</h2>
+      <p className="mt-1 text-sm text-gray-600">{t("learn.subtitle")}</p>
       <div className="mt-4 space-y-3">
         {EXPLAINERS.map((e) => (
           <button
