@@ -26,4 +26,7 @@ Run this on a real mobile browser before the 16:15 freeze.
 
 ## 6. Survivor autonomy
 - [ ] Closing the tab / refresh wipes everything.
-- [ ] All demo data is tagged `"data_type": "SYNTHETIC"`.
+- [ ] Placeholder service data is visibly flagged `[Sample]` and exposes no unverified phone number (no synthetic user dataset ships — see docs/DO_NO_HARM_AUDIT.md).
+
+---
+See **docs/DO_NO_HARM_AUDIT.md** for the code-level evidence behind each item, plus `npm run audit:privacy` (automated no-storage/no-history guard).
