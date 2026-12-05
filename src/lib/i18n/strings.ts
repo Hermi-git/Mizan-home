@@ -89,6 +89,13 @@ const en = {
   "referral.note.helpline": "Free, confidential, 24/7",
   "referral.note.police": "Immediate emergencies",
   "referral.note.ewla": "Free legal aid",
+  // crisis card
+  "crisis.title": "You deserve to be safe",
+  "crisis.body": "If you are in danger right now, please reach out. These lines are free and confidential.",
+  "crisis.whatHappens": "A trained person will listen and help you decide what to do next. You stay in control.",
+  "crisis.callHelpline": "Call 7711 — free helpline",
+  "crisis.callPolice": "Call police — 991",
+  "crisis.callEwla": "Call EWLA legal aid",
 } as const;
 
 export type MsgKey = keyof typeof en;
@@ -157,6 +164,12 @@ const am: Partial<Record<MsgKey, string>> = {
   "referral.note.helpline": "ነጻ፣ ሚስጥራዊ፣ 24/7",
   "referral.note.police": "አፋጣኝ ድንገተኛ አደጋዎች",
   "referral.note.ewla": "ነጻ የሕግ እገዛ",
+  "crisis.title": "ደህንነትሽ ይገባሻል",
+  "crisis.body": "አሁን አደጋ ላይ ከሆንሽ፣ እባክሽ እገዛ ጠይቂ። እነዚህ መስመሮች ነጻ እና ሚስጥራዊ ናቸው።",
+  "crisis.whatHappens": "የሰለጠነ ሰው ያዳምጥሻል እና ቀጥሎ ምን ማድረግ እንዳለብሽ እንድትወስኚ ይረዳሻል። ውሳኔው ያንቺ ነው።",
+  "crisis.callHelpline": "7711 ደውዪ — ነጻ የእገዛ መስመር",
+  "crisis.callPolice": "ፖሊስ ደውዪ — 991",
+  "crisis.callEwla": "EWLA የሕግ እገዛ ደውዪ",
 };
 
 // Afaan Oromoo — UI chrome only (confident subset); rest falls back to Amharic.

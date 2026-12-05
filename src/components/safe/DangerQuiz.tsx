@@ -5,6 +5,7 @@ import { useAppState } from "@/lib/state/AppStateContext";
 import { useT } from "@/lib/i18n/useT";
 import type { MsgKey } from "@/lib/i18n/strings";
 import { QUIZ_QUESTIONS, scoreRisk } from "@/lib/risk/scoring";
+import { CrisisCard } from "@/components/safe/CrisisCard";
 
 /**
  * Tap-based danger check. Scoring runs 100% on-device; individual answers are
@@ -29,12 +30,13 @@ export function DangerQuiz() {
       <section>
         <h2 className="text-lg font-bold text-safe-accent">{t("quiz.result.title")}</h2>
         {tier === "high" && (
-          <div className="mt-3 rounded-xl bg-safe-danger/10 p-4">
+          <div className="mt-3 space-y-3">
             <p className="font-semibold text-safe-danger">{t("quiz.result.high")}</p>
+            <CrisisCard />
             <button
               type="button"
               onClick={() => setView("referral")}
-              className="mt-3 w-full rounded-lg bg-safe-danger py-2 font-semibold text-white"
+              className="w-full rounded-lg border border-safe-accent py-2 font-semibold text-safe-accent"
             >
               {t("quiz.seeHelp")}
             </button>

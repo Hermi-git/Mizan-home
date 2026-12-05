@@ -6,6 +6,7 @@ import { useAppState } from "@/lib/state/AppStateContext";
 import { useT } from "@/lib/i18n/useT";
 import type { ChatApiResponse, ChatMessage } from "@/lib/types";
 import { EMERGENCY_CONTACTS } from "@/lib/safety/crisisGate";
+import { CrisisCard } from "@/components/safe/CrisisCard";
 
 /**
  * Guardrailed assistant UI. Messages live only in React memory (wiped on exit).
@@ -61,20 +62,23 @@ export function Chatbot() {
       <p className="mt-1 text-xs text-gray-500">{t("chat.disclaimer")}</p>
 
       <div className="mt-3 flex-1 space-y-2 overflow-y-auto">
-        {messages.map((m) => (
-          <div
-            key={m.id}
-            className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${
-              m.role === "user"
-                ? "ml-auto bg-safe-accent text-white"
-                : m.crisis
-                  ? "bg-safe-danger/10 text-safe-danger"
+        {messages.map((m) =>
+          m.crisis ? (
+            // On detected danger, replace the plain bubble with the crisis card.
+            <CrisisCard key={m.id} />
+          ) : (
+            <div
+              key={m.id}
+              className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${
+                m.role === "user"
+                  ? "ml-auto bg-safe-accent text-white"
                   : "bg-white text-gray-700 shadow-sm"
-            }`}
-          >
-            {m.text}
-          </div>
-        ))}
+              }`}
+            >
+              {m.text}
+            </div>
+          ),
+        )}
       </div>
 
       <a
