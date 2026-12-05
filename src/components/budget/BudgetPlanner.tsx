@@ -21,8 +21,12 @@ import { SafeShareButton } from "@/components/shell/SafeShareButton";
  * Camouflage cover: a full-screen personal-finance dashboard. Anyone who glances
  * at the screen or the browser history sees only a working budget tool.
  *
- * Reaching the hidden safe space: triple-tap the "Mizan." logo, or the discreet
- * lock control at the bottom of the sidebar — both only switch the in-memory view.
+ * Reaching the hidden safe space (three entry points for live demo reliability):
+ * 1. Triple-tap (within 1500ms) OR double-click the "ሚዛን" logo
+ * 2. Click the "የግል ክፍል" (Private) lock button below the sidebar nav items
+ * 3. Navigate to "የቤተሰብ ደህንነት" (Family Wellness) → click "የግል ደህንነት ፍተሻ"
+ * All only switch the in-memory view; no route/history changes.
+ *
  * Quick Exit stays hidden here (QuickExitButton returns null on view === "budget").
  *
  * PRIVACY: all figures live in React memory only; nothing is stored or sent.
@@ -48,6 +52,7 @@ export function BudgetPlanner() {
   const [newName, setNewName] = useState("");
   const [newAmount, setNewAmount] = useState("");
   const [badgeTaps, setBadgeTaps] = useState(0);
+  const [lastTapTime, setLastTapTime] = useState(0);
   const [activeNav, setActiveNav] = useState("dashboard");
 
   const spent = useMemo(() => expenses.reduce((s, e) => s + e.amount, 0), [expenses]);
@@ -55,13 +60,27 @@ export function BudgetPlanner() {
   const spentPct = income > 0 ? Math.min(100, Math.round((spent / income) * 100)) : 0;
 
   function tapBadge() {
+    const now = Date.now();
+    // Reset if more than 1500ms since last tap
+    if (now - lastTapTime > 1500) {
+      setBadgeTaps(1);
+      setLastTapTime(now);
+      return;
+    }
+    
     const next = badgeTaps + 1;
+    setLastTapTime(now);
+    
     if (next >= 3) {
       setBadgeTaps(0);
       setView("locked");
     } else {
       setBadgeTaps(next);
     }
+  }
+
+  function handleLogoDoubleClick() {
+    setView("locked");
   }
 
   function label(e: Expense): string {
@@ -95,8 +114,9 @@ export function BudgetPlanner() {
         <button
           type="button"
           onClick={tapBadge}
+          onDoubleClick={handleLogoDoubleClick}
           aria-label="Mizan"
-          className="flex items-center gap-2.5 focus:outline-none"
+          className="cursor-pointer select-none flex items-center gap-2.5 focus:outline-none"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
             <Wallet size={20} aria-hidden />
@@ -120,15 +140,15 @@ export function BudgetPlanner() {
           ))}
         </nav>
 
-        {/* Discreet lock trigger → PIN gate. */}
+        {/* Discreet but visible lock trigger → PIN gate, positioned below nav items */}
         <button
           type="button"
           onClick={() => setView("locked")}
           aria-label={t("budget.lock")}
-          className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-white/40 transition hover:text-white/80 lg:mt-auto lg:px-3 lg:py-2"
+          className="mt-2 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/80 transition hover:bg-white/10 hover:text-white lg:mt-3"
         >
-          <Lock size={14} aria-hidden />
-          <span className="hidden text-xs lg:inline">{t("budget.lock")}</span>
+          <Lock size={16} aria-hidden />
+          <span className="hidden text-sm lg:inline">{t("budget.nav.privateSpace")}</span>
         </button>
       </aside>
 
@@ -138,13 +158,68 @@ export function BudgetPlanner() {
           <header className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-budget-ink sm:text-3xl">
-                {t("budget.nav.dashboard")}
+                {activeNav === "dashboard" ? t("budget.nav.dashboard") : 
+                 activeNav === "wellness" ? t("budget.nav.wellness") :
+                 activeNav === "mybudget" ? t("budget.nav.myBudget") :
+                 t("budget.nav.expenses")}
               </h1>
               <p className="mt-0.5 text-base text-stone-500">{t("budget.myHousehold")}</p>
             </div>
             <SafeShareButton />
           </header>
 
+          {activeNav === "wellness" ? (
+            /* Family Wellness tab with Safety Check entry point */
+            <div className="mt-6">
+              <div className="rounded-2xl border border-stone-200/80 bg-budget-card p-6 shadow-card">
+                <div className="flex items-start gap-4">
+                  <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                    <HeartPulse size={24} aria-hidden />
+                  </span>
+                  <div className="flex-1">
+                    <h2 className="text-xl font-semibold text-budget-ink">
+                      {t("budget.wellness.safetyCheck")}
+                    </h2>
+                    <p className="mt-2 text-base leading-relaxed text-stone-600">
+                      {t("budget.wellness.safetyCheckDesc")}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setView("locked")}
+                      className="mt-4 inline-flex items-center gap-2 rounded-xl bg-budget-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-budget-accentDark"
+                    >
+                      <Lock size={16} aria-hidden />
+                      {t("budget.wellness.safetyCheck")}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Placeholder wellness content */}
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="rounded-2xl border border-stone-200/80 bg-budget-card p-5 shadow-card">
+                  <h3 className="font-semibold text-budget-ink">Mental Health Tips</h3>
+                  <p className="mt-2 text-sm text-stone-600">
+                    Simple daily practices for emotional wellbeing.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-stone-200/80 bg-budget-card p-5 shadow-card">
+                  <h3 className="font-semibold text-budget-ink">Nutrition Guide</h3>
+                  <p className="mt-2 text-sm text-stone-600">
+                    Healthy eating on a household budget.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-stone-200/80 bg-budget-card p-5 shadow-card">
+                  <h3 className="font-semibold text-budget-ink">Child Development</h3>
+                  <p className="mt-2 text-sm text-stone-600">
+                    Age-appropriate milestones and activities.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Default dashboard content */
+            <>
           {/* KPI cards */}
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <KpiCard
@@ -263,6 +338,8 @@ export function BudgetPlanner() {
               </div>
             </section>
           </div>
+            </>
+          )}
         </div>
       </main>
     </div>
