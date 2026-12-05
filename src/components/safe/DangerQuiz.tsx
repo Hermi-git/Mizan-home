@@ -1,6 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import {
+  Users,
+  Banknote,
+  Smartphone,
+  AlertTriangle,
+  HeartPulse,
+  ShieldAlert,
+  ShieldCheck,
+  Info,
+} from "lucide-react";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { useT } from "@/lib/i18n/useT";
 import type { MsgKey } from "@/lib/i18n/strings";
@@ -11,6 +21,14 @@ import { CrisisCard } from "@/components/safe/CrisisCard";
  * Tap-based danger check. Scoring runs 100% on-device; individual answers are
  * NEVER sent anywhere. Only an anonymous tier may be counted (issue #15).
  */
+const QUESTION_ICONS: Record<string, React.ReactNode> = {
+  isolation: <Users size={16} aria-hidden />,
+  money_control: <Banknote size={16} aria-hidden />,
+  phone_surveillance: <Smartphone size={16} aria-hidden />,
+  threats: <AlertTriangle size={16} aria-hidden />,
+  physical_fear: <HeartPulse size={16} aria-hidden />,
+};
+
 export function DangerQuiz() {
   const { riskResult, setRiskResult, setView } = useAppState();
   const { t } = useT();
@@ -28,44 +46,62 @@ export function DangerQuiz() {
     const { tier } = riskResult;
     return (
       <section>
-        <h2 className="text-lg font-bold text-safe-accent">{t("quiz.result.title")}</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-safe-accent">
+          {t("quiz.result.title")}
+        </h2>
+
         {tier === "high" && (
-          <div className="mt-3 space-y-3">
-            <p className="font-semibold text-safe-danger">{t("quiz.result.high")}</p>
+          <div className="mt-4 space-y-3">
+            <ResultBanner
+              tone="danger"
+              icon={<ShieldAlert size={18} aria-hidden />}
+              text={t("quiz.result.high")}
+            />
             <CrisisCard />
             <button
               type="button"
               onClick={() => setView("referral")}
-              className="w-full rounded-lg border border-safe-accent py-2 font-semibold text-safe-accent"
+              className="w-full rounded-xl border border-safe-accent py-2.5 font-semibold text-safe-accent hover:bg-safe-soft"
             >
               {t("quiz.seeHelp")}
             </button>
           </div>
         )}
+
         {tier === "escalating" && (
-          <div className="mt-3 rounded-xl bg-safe-warn/10 p-4">
-            <p className="font-semibold text-safe-warn">{t("quiz.result.escalating")}</p>
+          <div className="mt-4 space-y-3">
+            <ResultBanner
+              tone="warn"
+              icon={<AlertTriangle size={18} aria-hidden />}
+              text={t("quiz.result.escalating")}
+            />
             <button
               type="button"
               onClick={() => setView("referral")}
-              className="mt-3 w-full rounded-lg bg-safe-warn py-2 font-semibold text-white"
+              className="w-full rounded-xl bg-safe-warn py-2.5 font-semibold text-white hover:brightness-110"
             >
               {t("quiz.explore")}
             </button>
           </div>
         )}
+
         {tier === "low" && (
-          <div className="mt-3 rounded-xl bg-safe-calm/10 p-4">
-            <p className="font-semibold text-safe-calm">{t("quiz.result.low")}</p>
+          <div className="mt-4">
+            <ResultBanner
+              tone="calm"
+              icon={<ShieldCheck size={18} aria-hidden />}
+              text={t("quiz.result.low")}
+            />
           </div>
         )}
+
         <button
           type="button"
           onClick={() => {
             setRiskResult(null);
             setAnswers({});
           }}
-          className="mt-4 text-sm text-gray-500 underline"
+          className="mt-5 text-sm text-stone-500 underline"
         >
           {t("common.startOver")}
         </button>
@@ -73,28 +109,58 @@ export function DangerQuiz() {
     );
   }
 
-  const allAnswered = QUIZ_QUESTIONS.every((q) => q.id in answers);
+  const answeredCount = QUIZ_QUESTIONS.filter((q) => q.id in answers).length;
+  const total = QUIZ_QUESTIONS.length;
+  const allAnswered = answeredCount === total;
+  const pct = Math.round((answeredCount / total) * 100);
 
   return (
     <section>
-      <h2 className="text-lg font-bold text-safe-accent">{t("quiz.title")}</h2>
-      <p className="mt-1 text-sm text-gray-600">{t("quiz.subtitle")}</p>
-      <div className="mt-4 space-y-4">
-        {QUIZ_QUESTIONS.map((q) => (
-          <div key={q.id} className="rounded-xl bg-white p-3 shadow-sm">
-            <p className="text-sm">{t(q.promptKey as MsgKey)}</p>
-            <div className="mt-2 flex gap-2">
-              <TapBtn active={answers[q.id] === true} onClick={() => answer(q.id, true)} label={t("quiz.yes")} />
-              <TapBtn active={answers[q.id] === false} onClick={() => answer(q.id, false)} label={t("quiz.no")} />
-            </div>
+      {/* Sticky progress header. */}
+      <div className="sticky top-[68px] z-20 -mx-4 bg-safe-bg/95 px-4 pb-3 pt-1 backdrop-blur sm:-mx-6 sm:px-6">
+        <h2 className="text-2xl font-bold tracking-tight text-safe-accent">{t("quiz.title")}</h2>
+        <p className="mt-1 text-sm leading-relaxed text-stone-500">{t("quiz.subtitle")}</p>
+        <div className="mt-3 flex items-center gap-3">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-stone-200">
+            <div
+              className="h-full rounded-full bg-safe-accent transition-all"
+              style={{ width: `${pct}%` }}
+            />
           </div>
-        ))}
+          <span className="whitespace-nowrap text-xs font-medium text-stone-500">
+            {answeredCount}/{total} {t("quiz.answeredLabel")}
+          </span>
+        </div>
       </div>
+
+      <div className="mt-4 space-y-3">
+        {QUIZ_QUESTIONS.map((q) => {
+          const val = answers[q.id];
+          return (
+            <div
+              key={q.id}
+              className="rounded-2xl border border-stone-200/80 bg-safe-card p-4 shadow-card"
+            >
+              <div className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-safe-soft text-safe-accent">
+                  {QUESTION_ICONS[q.id] ?? <Info size={16} aria-hidden />}
+                </span>
+                <p className="text-sm leading-relaxed text-safe-ink">{t(q.promptKey as MsgKey)}</p>
+              </div>
+              <div className="mt-3 flex gap-2 pl-9">
+                <TapBtn active={val === true} onClick={() => answer(q.id, true)} label={t("quiz.yes")} />
+                <TapBtn active={val === false} onClick={() => answer(q.id, false)} label={t("quiz.no")} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       <button
         type="button"
         disabled={!allAnswered}
         onClick={finish}
-        className="mt-4 w-full rounded-lg bg-safe-accent py-2 font-semibold text-white disabled:opacity-40"
+        className="mt-5 w-full rounded-xl bg-safe-accent py-3 font-semibold text-white transition hover:bg-safe-accentDark disabled:opacity-40"
       >
         {t("quiz.seeResult")}
       </button>
@@ -107,11 +173,36 @@ function TapBtn({ active, onClick, label }: { active: boolean; onClick: () => vo
     <button
       type="button"
       onClick={onClick}
-      className={`flex-1 rounded-lg border py-2 text-sm font-medium ${
-        active ? "border-safe-accent bg-safe-accent text-white" : "border-gray-200 text-gray-600"
+      className={`flex-1 rounded-xl border py-2 text-sm font-medium transition ${
+        active
+          ? "border-safe-accent bg-safe-accent text-white shadow-sm"
+          : "border-stone-200 text-stone-500 hover:border-safe-accent/40 hover:bg-safe-soft/50"
       }`}
     >
       {label}
     </button>
+  );
+}
+
+const RESULT_TONES: Record<string, string> = {
+  danger: "border-safe-danger/30 bg-safe-danger/5 text-safe-danger",
+  warn: "border-safe-warn/30 bg-safe-warn/5 text-safe-warn",
+  calm: "border-emerald-300/50 bg-emerald-50 text-emerald-700",
+};
+
+function ResultBanner({
+  tone,
+  icon,
+  text,
+}: {
+  tone: keyof typeof RESULT_TONES;
+  icon: React.ReactNode;
+  text: string;
+}) {
+  return (
+    <div className={`flex items-start gap-2.5 rounded-2xl border p-4 ${RESULT_TONES[tone]}`}>
+      <span className="mt-0.5 shrink-0">{icon}</span>
+      <p className="text-sm font-semibold leading-relaxed">{text}</p>
+    </div>
   );
 }

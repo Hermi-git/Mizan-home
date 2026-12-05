@@ -13,8 +13,12 @@ const NEUTRAL_SITE = "https://www.bing.com/search?q=weather+addis+ababa";
  * window.location.replace() (not assign) is what removes the trace.
  */
 export function QuickExitButton() {
-  const { wipe } = useAppState();
+  const { wipe, view } = useAppState();
   const { t } = useT();
+
+  // CAMOUFLAGE: never show on the public budget cover — a floating red "exit"
+  // button would blow the disguise. Only visible on the PIN gate + safe space.
+  if (view === "budget") return null;
 
   function exit() {
     wipe();

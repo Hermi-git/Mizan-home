@@ -1,6 +1,15 @@
 "use client";
 
-import { PlayCircle, ShieldQuestion, MessageCircle, PhoneCall, Home } from "lucide-react";
+import {
+  PlayCircle,
+  ShieldQuestion,
+  MessageCircle,
+  PhoneCall,
+  Home,
+  ShieldCheck,
+  BookOpen,
+  LifeBuoy,
+} from "lucide-react";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { useT } from "@/lib/i18n/useT";
 import { LanguageSwitcher } from "@/components/shell/LanguageSwitcher";
@@ -11,29 +20,50 @@ import { DangerQuiz } from "@/components/safe/DangerQuiz";
 import { Chatbot } from "@/components/safe/Chatbot";
 import { ReferralDirectory } from "@/components/safe/ReferralDirectory";
 
+type Tab = { target: View; icon: React.ReactNode; labelKey: MsgKey };
+
+const TABS: Tab[] = [
+  { target: "home", icon: <Home size={20} />, labelKey: "nav.home" },
+  { target: "videos", icon: <PlayCircle size={20} />, labelKey: "nav.learn" },
+  { target: "quiz", icon: <ShieldQuestion size={20} />, labelKey: "nav.quiz" },
+  { target: "chat", icon: <MessageCircle size={20} />, labelKey: "nav.chat" },
+  { target: "referral", icon: <PhoneCall size={20} />, labelKey: "nav.help" },
+];
+
 /** Safe-space shell: a hub plus the four modules, switched in memory only. */
 export function SafeSpace() {
   const { view, setView } = useAppState();
   const { t } = useT();
 
   return (
-    <div className="mx-auto min-h-screen max-w-md bg-safe-bg px-4 py-6">
-      <div className="mb-3 flex justify-end">
-        <LanguageSwitcher compact />
-      </div>
-      <nav className="mb-4 flex items-center gap-2 overflow-x-auto text-xs">
-        <NavBtn target="home" current={view} onGo={setView} icon={<Home size={16} />} label={t("nav.home")} />
-        <NavBtn target="videos" current={view} onGo={setView} icon={<PlayCircle size={16} />} label={t("nav.learn")} />
-        <NavBtn target="quiz" current={view} onGo={setView} icon={<ShieldQuestion size={16} />} label={t("nav.quiz")} />
-        <NavBtn target="chat" current={view} onGo={setView} icon={<MessageCircle size={16} />} label={t("nav.chat")} />
-        <NavBtn target="referral" current={view} onGo={setView} icon={<PhoneCall size={16} />} label={t("nav.help")} />
+    <div className="min-h-screen bg-safe-bg pb-24 text-safe-ink">
+      {/* Full-width sticky navigation — equal 5-column grid, no scroll, no cut-off. */}
+      <nav className="sticky top-0 z-30 w-full border-b border-stone-200/80 bg-white/95 backdrop-blur">
+        <div className="mx-auto grid max-w-3xl grid-cols-5">
+          {TABS.map((tab) => (
+            <NavBtn
+              key={tab.target}
+              target={tab.target}
+              current={view}
+              onGo={setView}
+              icon={tab.icon}
+              label={t(tab.labelKey)}
+            />
+          ))}
+        </div>
       </nav>
 
-      {view === "home" && <Hub onGo={setView} />}
-      {view === "videos" && <AwarenessVideos />}
-      {view === "quiz" && <DangerQuiz />}
-      {view === "chat" && <Chatbot />}
-      {view === "referral" && <ReferralDirectory />}
+      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+        <div className="mb-4 flex justify-end">
+          <LanguageSwitcher compact />
+        </div>
+
+        {view === "home" && <Hub onGo={setView} />}
+        {view === "videos" && <AwarenessVideos />}
+        {view === "quiz" && <DangerQuiz />}
+        {view === "chat" && <Chatbot />}
+        {view === "referral" && <ReferralDirectory />}
+      </div>
     </div>
   );
 }
@@ -42,28 +72,86 @@ function Hub({ onGo }: { onGo: (v: View) => void }) {
   const { t } = useT();
   return (
     <section>
-      <h1 className="text-lg font-bold text-safe-accent">{t("hub.title")}</h1>
-      <p className="mt-1 text-sm text-gray-600">{t("hub.subtitle")}</p>
-      <div className="mt-4 grid grid-cols-1 gap-3">
-        <Card onClick={() => onGo("videos")} titleKey="hub.learn.title" descKey="hub.learn.desc" />
-        <Card onClick={() => onGo("quiz")} titleKey="hub.quiz.title" descKey="hub.quiz.desc" />
-        <Card onClick={() => onGo("chat")} titleKey="hub.chat.title" descKey="hub.chat.desc" />
-        <Card onClick={() => onGo("referral")} titleKey="hub.help.title" descKey="hub.help.desc" />
+      {/* Calm reassurance banner. */}
+      <div className="flex items-center gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+        <ShieldCheck size={15} className="shrink-0" aria-hidden />
+        {t("hub.banner")}
+      </div>
+
+      <h1 className="mt-5 text-2xl font-bold tracking-tight text-safe-accent">
+        {t("hub.title")}
+      </h1>
+      <p className="mt-1 text-sm leading-relaxed text-stone-500">{t("hub.subtitle")}</p>
+
+      {/* 2x2 responsive card grid with distinct colored icon badges. */}
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Card
+          onClick={() => onGo("videos")}
+          titleKey="hub.learn.title"
+          descKey="hub.learn.desc"
+          icon={<BookOpen size={20} />}
+          tone="plum"
+        />
+        <Card
+          onClick={() => onGo("quiz")}
+          titleKey="hub.quiz.title"
+          descKey="hub.quiz.desc"
+          icon={<ShieldQuestion size={20} />}
+          tone="teal"
+        />
+        <Card
+          onClick={() => onGo("chat")}
+          titleKey="hub.chat.title"
+          descKey="hub.chat.desc"
+          icon={<MessageCircle size={20} />}
+          tone="indigo"
+        />
+        <Card
+          onClick={() => onGo("referral")}
+          titleKey="hub.help.title"
+          descKey="hub.help.desc"
+          icon={<LifeBuoy size={20} />}
+          tone="rose"
+        />
       </div>
     </section>
   );
 }
 
-function Card({ titleKey, descKey, onClick }: { titleKey: MsgKey; descKey: MsgKey; onClick: () => void }) {
+const TONES: Record<string, string> = {
+  plum: "bg-violet-100 text-violet-700",
+  teal: "bg-teal-100 text-teal-700",
+  indigo: "bg-indigo-100 text-indigo-700",
+  rose: "bg-rose-100 text-rose-700",
+};
+
+function Card({
+  titleKey,
+  descKey,
+  onClick,
+  icon,
+  tone,
+}: {
+  titleKey: MsgKey;
+  descKey: MsgKey;
+  onClick: () => void;
+  icon: React.ReactNode;
+  tone: keyof typeof TONES | string;
+}) {
   const { t } = useT();
   return (
     <button
       type="button"
       onClick={onClick}
-      className="rounded-xl bg-white p-4 text-left shadow-sm hover:shadow"
+      className="group flex flex-col rounded-2xl border border-stone-200/80 bg-safe-card p-4 text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-card-hover focus:outline-none focus:ring-2 focus:ring-safe-accent/40"
     >
-      <h3 className="font-semibold text-safe-accent">{t(titleKey)}</h3>
-      <p className="mt-1 text-sm text-gray-600">{t(descKey)}</p>
+      <span
+        className={`flex h-10 w-10 items-center justify-center rounded-xl ${TONES[tone] ?? TONES.plum}`}
+      >
+        {icon}
+      </span>
+      <h3 className="mt-3 font-semibold text-safe-ink">{t(titleKey)}</h3>
+      <p className="mt-1 text-sm leading-relaxed text-stone-500">{t(descKey)}</p>
     </button>
   );
 }
@@ -86,12 +174,26 @@ function NavBtn({
     <button
       type="button"
       onClick={() => onGo(target)}
-      className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 ${
-        active ? "bg-safe-accent text-white" : "bg-white text-gray-600"
+      aria-current={active ? "page" : undefined}
+      className={`relative flex flex-col items-center justify-start gap-1 px-1 pb-2 pt-2.5 text-center transition ${
+        active ? "text-safe-accent" : "text-stone-400 hover:text-stone-600"
       }`}
     >
-      {icon}
-      {label}
+      {/* Active top indicator bar. */}
+      <span
+        className={`absolute inset-x-2 top-0 h-0.5 rounded-full transition ${
+          active ? "bg-safe-accent" : "bg-transparent"
+        }`}
+        aria-hidden
+      />
+      <span
+        className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
+          active ? "bg-safe-soft" : "bg-transparent"
+        }`}
+      >
+        {icon}
+      </span>
+      <span className="text-[10px] font-medium leading-tight">{label}</span>
     </button>
   );
 }

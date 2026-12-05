@@ -15,8 +15,19 @@ body {
 body {
   background: theme("colors.budget.bg");
   color: theme("colors.budget.ink");
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic",
+  font-family: "Noto Sans Ethiopic", system-ui, -apple-system, "Segoe UI", Roboto,
     sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Ethiopic script benefits from a touch more line height for legibility. */
+:lang(am),
+:lang(ti),
+:lang(om) {
+  line-height: 1.7;
 }
 
 /* Awareness-video motion-graphic animations (Module 1). */

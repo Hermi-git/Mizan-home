@@ -10,18 +10,37 @@ const config: Config = {
       colors: {
         // Neutral "budget app" palette (camouflage) + calm safe-space accents.
         budget: {
-          bg: "#f6f7f9",
+          bg: "#f1f5f4",
           card: "#ffffff",
-          ink: "#1f2933",
-          accent: "#2f6f4f", // muted financial green
+          ink: "#14302b",
+          accent: "#0f766e", // emerald/teal — trustworthy finance app
+          accentDark: "#115e59",
+          soft: "#ccfbf1",
         },
         safe: {
-          bg: "#fbf7f4",
-          accent: "#7a3b8f", // BRUH-Enat purple
+          bg: "#faf8f5", // soft warm cream
+          card: "#ffffff",
+          accent: "#5b21b6", // deep plum/indigo primary
+          accentDark: "#4c1d95",
+          soft: "#ede9fe", // light plum tint for badges/active states
+          ink: "#2b2435",
           danger: "#b42318",
           warn: "#b54708",
           calm: "#0f766e",
         },
+      },
+      boxShadow: {
+        card: "0 1px 2px rgba(43, 36, 53, 0.04), 0 4px 16px rgba(43, 36, 53, 0.06)",
+        "card-hover": "0 2px 4px rgba(43, 36, 53, 0.06), 0 8px 24px rgba(43, 36, 53, 0.10)",
+      },
+      fontFamily: {
+        ethiopic: [
+          "Noto Sans Ethiopic",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "sans-serif",
+        ],
       },
     },
   },

@@ -115,6 +115,17 @@ const en = {
   "crisis.callHelpline": "Call 7711 — free helpline",
   "crisis.callPolice": "Call police — 991",
   "crisis.callEwla": "Call EWLA legal aid",
+  // hub reassurance banner
+  "hub.banner": "RAM-only session • Zero history saved",
+  // chat starter chips + grounded badge
+  "chat.startersTitle": "Try one of these",
+  "chat.starter.money": "My partner controls all my money — what are my rights?",
+  "chat.starter.online": "How do I report online threats safely?",
+  "chat.starter.divorce": "What are my rights in a divorce?",
+  "chat.starter.report": "How do I report abuse to the police?",
+  "chat.grounded": "Verified sources",
+  // quiz progress
+  "quiz.answeredLabel": "answered",
 } as const;
 
 export type MsgKey = keyof typeof en;
@@ -207,6 +218,14 @@ const am: Partial<Record<MsgKey, string>> = {
   "crisis.callHelpline": "7711 ደውዪ — ነጻ የእገዛ መስመር",
   "crisis.callPolice": "ፖሊስ ደውዪ — 991",
   "crisis.callEwla": "EWLA የሕግ እገዛ ደውዪ",
+  "hub.banner": "በ RAM ብቻ የሚሰራ • ምንም ታሪክ አይቀመጥም",
+  "chat.startersTitle": "ከእነዚህ አንዱን ሞክሪ",
+  "chat.starter.money": "የትዳር አጋሬ ገንዘቤን ሁሉ ይቆጣጠራል — መብቴ ምንድን ነው?",
+  "chat.starter.online": "የመስመር ላይ ዛቻዎችን ደህንነቴ በተጠበቀ መንገድ እንዴት ሪፖርት አደርጋለሁ?",
+  "chat.starter.divorce": "በፍቺ ጊዜ መብቴ ምንድን ነው?",
+  "chat.starter.report": "ጥቃትን ለፖሊስ እንዴት ሪፖርት አደርጋለሁ?",
+  "chat.grounded": "የተረጋገጡ ምንጮች",
+  "quiz.answeredLabel": "ተመልሷል",
 };
 
 // Afaan Oromoo — UI chrome only (confident subset); rest falls back to Amharic.
