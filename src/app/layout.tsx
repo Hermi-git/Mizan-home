@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppStateProvider } from "@/lib/state/AppStateContext";
 import { QuickExitButton } from "@/components/shell/QuickExitButton";
+import { ServiceWorkerRegister } from "@/components/shell/ServiceWorkerRegister";
 
 // CAMOUFLAGE: title, description, and manifest must stay neutral at all times.
 // They must NEVER change to reflect the safe-space view (that would leak into
@@ -31,6 +32,7 @@ export default function RootLayout({
           {children}
           <QuickExitButton />
         </AppStateProvider>
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

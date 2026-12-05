@@ -17,6 +17,15 @@ To try the optional LLM phrasing, copy `.env.example` → `.env.local` and set `
 
 **Demo path:** triple-tap the piggy-bank icon (or the "Open secure area (demo)" link) → PIN `0000` → explore. Hit **Quick Exit** to prove zero trace.
 
+## Offline (PWA)
+The app works offline after the first visit via a service worker (`public/sw.js`),
+registered **in production only**. To test:
+```bash
+npm run build && npm start
+```
+Then in Chrome DevTools: Application → Service Workers (should be "activated"),
+and Network → Offline → reload. The SW never caches `/api/*` or any non-GET request.
+
 ## Privacy invariants (do not break)
 - No `localStorage` / `sessionStorage` / `cookies` / user DB — state is React-memory only.
 - One route `/`; module switching is in-memory, never in the URL or history.
