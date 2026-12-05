@@ -4,6 +4,9 @@ const config: Config = {
   content: [
     "./src/app/**/*.{ts,tsx}",
     "./src/components/**/*.{ts,tsx}",
+    // Content-data files carry Tailwind class strings (e.g. card gradients in
+    // violenceTypes.ts); scan them too so those classes are not purged.
+    "./src/lib/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {

@@ -22,11 +22,11 @@ import { CrisisCard } from "@/components/safe/CrisisCard";
  * NEVER sent anywhere. Only an anonymous tier may be counted (issue #15).
  */
 const QUESTION_ICONS: Record<string, React.ReactNode> = {
-  isolation: <Users size={16} aria-hidden />,
-  money_control: <Banknote size={16} aria-hidden />,
-  phone_surveillance: <Smartphone size={16} aria-hidden />,
-  threats: <AlertTriangle size={16} aria-hidden />,
-  physical_fear: <HeartPulse size={16} aria-hidden />,
+  isolation: <Users size={18} aria-hidden />,
+  money_control: <Banknote size={18} aria-hidden />,
+  phone_surveillance: <Smartphone size={18} aria-hidden />,
+  threats: <AlertTriangle size={18} aria-hidden />,
+  physical_fear: <HeartPulse size={18} aria-hidden />,
 };
 
 export function DangerQuiz() {
@@ -46,7 +46,7 @@ export function DangerQuiz() {
     const { tier } = riskResult;
     return (
       <section>
-        <h2 className="text-2xl font-bold tracking-tight text-safe-accent">
+        <h2 className="text-2xl font-bold tracking-tight text-safe-accent sm:text-3xl">
           {t("quiz.result.title")}
         </h2>
 
@@ -117,17 +117,17 @@ export function DangerQuiz() {
   return (
     <section>
       {/* Sticky progress header. */}
-      <div className="sticky top-[68px] z-20 -mx-4 bg-safe-bg/95 px-4 pb-3 pt-1 backdrop-blur sm:-mx-6 sm:px-6">
-        <h2 className="text-2xl font-bold tracking-tight text-safe-accent">{t("quiz.title")}</h2>
-        <p className="mt-1 text-sm leading-relaxed text-stone-500">{t("quiz.subtitle")}</p>
+      <div className="sticky top-[76px] z-20 -mx-6 bg-safe-bg/95 px-6 pb-3 pt-1 backdrop-blur lg:-mx-10 lg:px-10">
+        <h2 className="text-2xl font-bold tracking-tight text-safe-accent sm:text-3xl">{t("quiz.title")}</h2>
+        <p className="mt-1.5 text-base leading-relaxed text-stone-500 sm:text-lg">{t("quiz.subtitle")}</p>
         <div className="mt-3 flex items-center gap-3">
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-stone-200">
+          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-stone-200">
             <div
               className="h-full rounded-full bg-safe-accent transition-all"
               style={{ width: `${pct}%` }}
             />
           </div>
-          <span className="whitespace-nowrap text-xs font-medium text-stone-500">
+          <span className="whitespace-nowrap text-sm font-medium text-stone-500">
             {answeredCount}/{total} {t("quiz.answeredLabel")}
           </span>
         </div>
@@ -141,13 +141,13 @@ export function DangerQuiz() {
               key={q.id}
               className="rounded-2xl border border-stone-200/80 bg-safe-card p-4 shadow-card"
             >
-              <div className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-safe-soft text-safe-accent">
-                  {QUESTION_ICONS[q.id] ?? <Info size={16} aria-hidden />}
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-safe-soft text-safe-accent">
+                  {QUESTION_ICONS[q.id] ?? <Info size={18} aria-hidden />}
                 </span>
-                <p className="text-sm leading-relaxed text-safe-ink">{t(q.promptKey as MsgKey)}</p>
+                <p className="text-base leading-relaxed text-safe-ink sm:text-lg">{t(q.promptKey as MsgKey)}</p>
               </div>
-              <div className="mt-3 flex gap-2 pl-9">
+              <div className="mt-3 flex gap-2 pl-12">
                 <TapBtn active={val === true} onClick={() => answer(q.id, true)} label={t("quiz.yes")} />
                 <TapBtn active={val === false} onClick={() => answer(q.id, false)} label={t("quiz.no")} />
               </div>
@@ -160,7 +160,7 @@ export function DangerQuiz() {
         type="button"
         disabled={!allAnswered}
         onClick={finish}
-        className="mt-5 w-full rounded-xl bg-safe-accent py-3 font-semibold text-white transition hover:bg-safe-accentDark disabled:opacity-40"
+        className="mt-5 w-full rounded-xl bg-safe-accent py-3.5 text-base font-semibold text-white transition hover:bg-safe-accentDark disabled:opacity-40"
       >
         {t("quiz.seeResult")}
       </button>
@@ -173,7 +173,7 @@ function TapBtn({ active, onClick, label }: { active: boolean; onClick: () => vo
     <button
       type="button"
       onClick={onClick}
-      className={`flex-1 rounded-xl border py-2 text-sm font-medium transition ${
+      className={`flex-1 rounded-xl border py-2.5 text-base font-medium transition ${
         active
           ? "border-safe-accent bg-safe-accent text-white shadow-sm"
           : "border-stone-200 text-stone-500 hover:border-safe-accent/40 hover:bg-safe-soft/50"
@@ -202,7 +202,7 @@ function ResultBanner({
   return (
     <div className={`flex items-start gap-2.5 rounded-2xl border p-4 ${RESULT_TONES[tone]}`}>
       <span className="mt-0.5 shrink-0">{icon}</span>
-      <p className="text-sm font-semibold leading-relaxed">{text}</p>
+      <p className="text-base font-semibold leading-relaxed sm:text-lg">{text}</p>
     </div>
   );
 }

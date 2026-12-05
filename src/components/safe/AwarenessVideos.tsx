@@ -5,6 +5,7 @@ import { Play, Eye, Scale } from "lucide-react";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { useT } from "@/lib/i18n/useT";
 import { AnimatedExplainer } from "@/components/safe/AnimatedExplainer";
+import { ViolenceLibrary } from "@/components/safe/ViolenceLibrary";
 import { EXPLAINERS, localized, type Explainer } from "@/lib/content/awarenessContent";
 
 /**
@@ -45,10 +46,10 @@ export function AwarenessVideos() {
 
   return (
     <section>
-      <h2 className="text-2xl font-bold tracking-tight text-safe-accent">{t("learn.title")}</h2>
-      <p className="mt-1 text-sm leading-relaxed text-stone-500">{t("learn.subtitle")}</p>
+      <h2 className="text-2xl font-bold tracking-tight text-safe-accent sm:text-3xl">{t("learn.title")}</h2>
+      <p className="mt-1.5 text-base leading-relaxed text-stone-500 sm:text-lg">{t("learn.subtitle")}</p>
 
-      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {EXPLAINERS.map((e) => {
           const thumb = THUMBS[e.id] ?? THUMBS["hidden-violence"];
           return (
@@ -75,13 +76,13 @@ export function AwarenessVideos() {
               </div>
 
               <div className="p-4">
-                <h3 className="font-semibold leading-snug text-safe-ink">
+                <h3 className="text-xl font-semibold leading-snug text-safe-ink">
                   {localized(e.title, lang)}
                 </h3>
-                <p className="mt-1 text-sm leading-relaxed text-stone-500">
+                <p className="mt-1 text-base leading-relaxed text-stone-500">
                   {localized(e.summary, lang)}
                 </p>
-                <span className="mt-3 inline-flex rounded-full bg-safe-soft px-2 py-0.5 text-[11px] font-medium text-safe-accent">
+                <span className="mt-3 inline-flex rounded-full bg-safe-soft px-2 py-0.5 text-xs font-medium text-safe-accent">
                   አማርኛ / English
                 </span>
               </div>
@@ -89,6 +90,9 @@ export function AwarenessVideos() {
           );
         })}
       </div>
+
+      {/* Types of violence & your rights — illustrated library with audio. */}
+      <ViolenceLibrary />
     </section>
   );
 }

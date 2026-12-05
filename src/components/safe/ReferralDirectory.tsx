@@ -5,6 +5,7 @@ import { Phone, Info, ShieldAlert, Scale, HeartHandshake, MapPin, Smartphone } f
 import { useT } from "@/lib/i18n/useT";
 import type { MsgKey } from "@/lib/i18n/strings";
 import { EMERGENCY_CONTACTS } from "@/lib/safety/crisisGate";
+import { HelplineButton } from "@/components/safe/HelplineButton";
 import {
   REGIONS,
   centresInRegion,
@@ -24,25 +25,29 @@ const DIRECTORY: {
   label: string;
   number: string;
   noteKey: MsgKey;
+  supportKey: MsgKey;
   icon: React.ReactNode;
   tone: string;
 }[] = [
   {
     ...EMERGENCY_CONTACTS.gbvHelpline,
     noteKey: "referral.note.helpline",
-    icon: <HeartHandshake size={18} aria-hidden />,
+    supportKey: "helpline.support.helpline",
+    icon: <HeartHandshake size={20} aria-hidden />,
     tone: "bg-emerald-100 text-emerald-700",
   },
   {
     ...EMERGENCY_CONTACTS.police,
     noteKey: "referral.note.police",
-    icon: <ShieldAlert size={18} aria-hidden />,
+    supportKey: "helpline.support.police",
+    icon: <ShieldAlert size={20} aria-hidden />,
     tone: "bg-rose-100 text-rose-700",
   },
   {
     ...EMERGENCY_CONTACTS.ewla,
     noteKey: "referral.note.ewla",
-    icon: <Scale size={18} aria-hidden />,
+    supportKey: "helpline.support.ewla",
+    icon: <Scale size={20} aria-hidden />,
     tone: "bg-violet-100 text-violet-700",
   },
 ];
@@ -55,48 +60,50 @@ export function ReferralDirectory() {
 
   return (
     <section>
-      <h2 className="text-2xl font-bold tracking-tight text-safe-accent">{t("referral.title")}</h2>
+      <h2 className="text-2xl font-bold tracking-tight text-safe-accent sm:text-3xl">{t("referral.title")}</h2>
 
       {/* Consent-first note (no secondary trauma / no silent data sharing). */}
-      <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-stone-500">
-        <Info size={13} className="mt-0.5 shrink-0" aria-hidden />
+      <p className="mt-1.5 flex items-start gap-1.5 text-sm leading-relaxed text-stone-500">
+        <Info size={15} className="mt-0.5 shrink-0" aria-hidden />
         {t("referral.consent")}
       </p>
 
-      {/* Verified helplines */}
-      <div className="mt-5 space-y-3">
+      {/* Verified helplines — copy-to-clipboard + details modal (desktop-safe). */}
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {DIRECTORY.map((c) => (
-          <a
+          <HelplineButton
             key={c.number}
-            href={`tel:${c.number}`}
-            className="flex items-center gap-3 rounded-2xl border border-stone-200/80 bg-safe-card p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-card-hover"
+            number={c.number}
+            label={c.label}
+            supportKey={c.supportKey}
+            className="flex w-full items-center gap-3 rounded-2xl border border-stone-200/80 bg-safe-card p-4 text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-card-hover"
           >
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${c.tone}`}>
+            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${c.tone}`}>
               {c.icon}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-semibold text-safe-ink">{c.label}</p>
-              <p className="text-xs text-stone-500">{t(c.noteKey)}</p>
+              <p className="text-base font-semibold text-safe-ink">{c.label}</p>
+              <p className="text-sm text-stone-500">{t(c.noteKey)}</p>
             </div>
             <span className="flex items-center gap-1 rounded-xl bg-safe-accent px-3 py-2 text-sm font-semibold text-white">
               <Phone size={14} /> {c.number}
             </span>
-          </a>
+          </HelplineButton>
         ))}
       </div>
 
       {/* One-Stop Centres by region */}
-      <div className="mt-7">
-        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-safe-ink">
-          <MapPin size={15} className="text-safe-accent" aria-hidden />
+      <div className="mt-8">
+        <h3 className="flex items-center gap-1.5 text-lg font-semibold text-safe-ink">
+          <MapPin size={18} className="text-safe-accent" aria-hidden />
           {t("referral.centresTitle")}
         </h3>
-        <label className="mt-2 block text-xs text-stone-500">
+        <label className="mt-2 block max-w-md text-sm text-stone-500">
           {t("referral.regionLabel")}
           <select
             value={regionId}
             onChange={(e) => setRegionId(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-safe-ink outline-none focus:border-safe-accent focus:ring-1 focus:ring-safe-accent/30"
+            className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-base text-safe-ink outline-none focus:border-safe-accent focus:ring-1 focus:ring-safe-accent/30"
           >
             <option value="">{t("referral.regionPlaceholder")}</option>
             {REGIONS.map((r) => (
@@ -115,13 +122,15 @@ export function ReferralDirectory() {
                   key={c.id}
                   className="rounded-xl border border-stone-200/80 bg-safe-card p-3 shadow-sm"
                 >
-                  <p className="text-sm font-medium text-safe-ink">{centreLabel(c, lang)}</p>
-                  <a
-                    href={`tel:${EMERGENCY_CONTACTS.gbvHelpline.number}`}
-                    className="mt-2 inline-flex items-center gap-1 rounded-lg border border-safe-accent px-3 py-1.5 text-xs font-semibold text-safe-accent hover:bg-safe-soft"
+                  <p className="text-base font-medium text-safe-ink">{centreLabel(c, lang)}</p>
+                  <HelplineButton
+                    number={EMERGENCY_CONTACTS.gbvHelpline.number}
+                    label={EMERGENCY_CONTACTS.gbvHelpline.label}
+                    supportKey="helpline.support.helpline"
+                    className="mt-2 inline-flex items-center gap-1 rounded-lg border border-safe-accent px-3 py-1.5 text-sm font-semibold text-safe-accent hover:bg-safe-soft"
                   >
-                    <Phone size={12} /> {t("referral.centreConnect")}
-                  </a>
+                    <Phone size={13} /> {t("referral.centreConnect")}
+                  </HelplineButton>
                 </div>
               ))
             ) : (
@@ -133,12 +142,12 @@ export function ReferralDirectory() {
       </div>
 
       {/* USSD simulator */}
-      <div className="mt-7 rounded-2xl border border-stone-200/80 bg-safe-card p-4 shadow-card">
-        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-safe-ink">
-          <Smartphone size={15} className="text-safe-accent" aria-hidden />
+      <div className="mt-8 rounded-2xl border border-stone-200/80 bg-safe-card p-5 shadow-card">
+        <h3 className="flex items-center gap-1.5 text-lg font-semibold text-safe-ink">
+          <Smartphone size={18} className="text-safe-accent" aria-hidden />
           {t("referral.ussdTitle")}
         </h3>
-        <p className="mt-1 text-xs leading-relaxed text-stone-500">{t("referral.ussdSubtitle")}</p>
+        <p className="mt-1 text-sm leading-relaxed text-stone-500">{t("referral.ussdSubtitle")}</p>
         <UssdSimulator />
       </div>
     </section>
@@ -156,7 +165,7 @@ function UssdSimulator() {
     <div className="mx-auto mt-3 max-w-[280px] rounded-[1.75rem] border-4 border-stone-800 bg-stone-900 p-2 shadow-lg">
       {/* Speaker notch */}
       <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-stone-700" />
-      <div className="min-h-[150px] rounded-2xl bg-gray-900 p-4 font-mono text-sm text-green-300">
+      <div className="min-h-[150px] rounded-2xl bg-gray-900 p-4 font-mono text-base leading-relaxed text-green-300">
         {screen === "dial" && (
           <button type="button" onClick={() => setScreen("main")} className="w-full text-left hover:text-green-200">
             {t("ussd.dial")}

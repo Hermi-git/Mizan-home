@@ -8,6 +8,7 @@ import type { MsgKey } from "@/lib/i18n/strings";
 import type { ChatApiResponse, ChatMessage } from "@/lib/types";
 import { EMERGENCY_CONTACTS } from "@/lib/safety/crisisGate";
 import { CrisisCard } from "@/components/safe/CrisisCard";
+import { HelplineButton } from "@/components/safe/HelplineButton";
 
 /**
  * Guardrailed assistant UI. Messages live only in React memory (wiped on exit).
@@ -67,10 +68,10 @@ export function Chatbot() {
   const empty = messages.length === 0;
 
   return (
-    <section className="flex min-h-[72vh] flex-col">
-      <h2 className="text-2xl font-bold tracking-tight text-safe-accent">{t("chat.title")}</h2>
-      <p className="mt-1 flex items-start gap-1 text-xs leading-relaxed text-stone-500">
-        <Sparkles size={13} className="mt-0.5 shrink-0" aria-hidden />
+    <section className="mx-auto flex min-h-[72vh] max-w-3xl flex-col">
+      <h2 className="text-2xl font-bold tracking-tight text-safe-accent sm:text-3xl">{t("chat.title")}</h2>
+      <p className="mt-1.5 flex items-start gap-1 text-sm leading-relaxed text-stone-500">
+        <Sparkles size={15} className="mt-0.5 shrink-0" aria-hidden />
         {t("chat.disclaimer")}
       </p>
 
@@ -78,14 +79,14 @@ export function Chatbot() {
         {empty ? (
           // Starter question chips so users (and demo judges) can test in one tap.
           <div className="rounded-2xl border border-dashed border-stone-300 bg-white/60 p-4">
-            <p className="text-xs font-medium text-stone-500">{t("chat.startersTitle")}</p>
-            <div className="mt-3 flex flex-col gap-2">
+            <p className="text-sm font-medium text-stone-500">{t("chat.startersTitle")}</p>
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {STARTERS.map((key) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => sendText(t(key))}
-                  className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-left text-sm text-safe-ink shadow-sm transition hover:border-safe-accent/50 hover:bg-safe-soft/40"
+                  className="rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-left text-base text-safe-ink shadow-sm transition hover:border-safe-accent/50 hover:bg-safe-soft/40"
                 >
                   {t(key)}
                 </button>
@@ -99,19 +100,19 @@ export function Chatbot() {
             ) : m.role === "user" ? (
               <div
                 key={m.id}
-                className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-safe-accent px-3.5 py-2.5 text-sm text-white"
+                className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-safe-accent px-4 py-3 text-base leading-relaxed text-white sm:text-lg"
               >
                 {m.text}
               </div>
             ) : (
               <div
                 key={m.id}
-                className="mr-auto max-w-[90%] rounded-2xl rounded-bl-sm border border-stone-200/80 bg-white px-3.5 py-2.5 shadow-sm"
+                className="mr-auto max-w-[90%] rounded-2xl rounded-bl-sm border border-stone-200/80 bg-white px-4 py-3 shadow-sm"
               >
-                <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                  <BadgeCheck size={11} aria-hidden /> {t("chat.grounded")}
+                <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                  <BadgeCheck size={12} aria-hidden /> {t("chat.grounded")}
                 </span>
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-stone-700">
+                <p className="whitespace-pre-wrap text-base leading-relaxed text-stone-700 sm:text-lg">
                   {m.text}
                 </p>
               </div>
@@ -127,12 +128,14 @@ export function Chatbot() {
 
       {/* Docked help + input. */}
       <div className="mt-3 border-t border-stone-200/70 pt-3">
-        <a
-          href={`tel:${EMERGENCY_CONTACTS.gbvHelpline.number}`}
-          className="flex items-center justify-center gap-2 rounded-xl border border-safe-accent bg-safe-soft/50 py-2.5 text-sm font-semibold text-safe-accent hover:bg-safe-soft"
+        <HelplineButton
+          number={EMERGENCY_CONTACTS.gbvHelpline.number}
+          label={EMERGENCY_CONTACTS.gbvHelpline.label}
+          supportKey="helpline.support.helpline"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-safe-accent bg-safe-soft/50 py-3 text-base font-semibold text-safe-accent hover:bg-safe-soft"
         >
-          <PhoneCall size={15} aria-hidden /> {t("chat.talkToPerson")}
-        </a>
+          <PhoneCall size={17} aria-hidden /> {t("chat.talkToPerson")}
+        </HelplineButton>
 
         <div className="mt-2 flex items-center gap-2">
           <input
@@ -140,7 +143,7 @@ export function Chatbot() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && sendText(input)}
             placeholder={t("chat.placeholder")}
-            className="flex-1 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-safe-accent focus:ring-1 focus:ring-safe-accent/30"
+            className="flex-1 rounded-xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-safe-accent focus:ring-1 focus:ring-safe-accent/30"
           />
           <button
             type="button"
